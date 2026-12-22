@@ -210,7 +210,7 @@ def street(t):
 <rect class="sweep" x="{SPLIT - 2}" width="4" height="{FLOOR}" fill="{t["ink"]}"/>
 </g>
 {key}"""
-    return svg(636, "Vaibhav Goel. A street scene, half line drawing and half segmentation map.", body, css)
+    return svg(660, "Vaibhav Goel. A street scene, half line drawing and half segmentation map.", body, css)
 
 
 # --- Results ----------------------------------------------------------------
