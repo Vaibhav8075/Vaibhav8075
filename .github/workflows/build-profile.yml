@@ -1,14 +1,9 @@
-name: Build profile
+name: Refresh activity data
 
 on:
   schedule:
-    - cron: "0 */12 * * *" # refresh stats every 12 hours
+    - cron: "0 */12 * * *" # every 12 hours
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - data/profile.json
-      - scripts/**
 
 permissions:
   contents: write
@@ -29,28 +24,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch GitHub stats
-        if: github.event_name != 'push'
-        # Stats feed the cards; the calendar and repository data feed the live 3D page in docs/.
+      - name: Fetch contributions and repositories
+        # They feed the live 3D page in docs/. GitHub Pages serves only that folder, hence the copy.
         # The Blender renders are snapshots and are only refreshed by re-rendering locally.
         run: |
-          python scripts/update_telemetry.py
           python scripts/fetch_contributions.py
           python scripts/fetch_repos.py
+          cp data/contributions.json data/repos.json docs/data/
         env:
           GITHUB_TOKEN: ${{ secrets.PAT || github.token }}
-
-      - name: Render README and cards
-        run: python scripts/build.py
 
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md assets data docs
+          git add data docs
           if git diff --cached --quiet; then
             echo "Nothing changed"
           else
-            git commit -m "chore: refresh profile cards"
+            git commit -m "chore: refresh activity data"
             git push
           fi

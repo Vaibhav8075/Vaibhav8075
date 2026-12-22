@@ -2,7 +2,7 @@
 
 Runs inside Blender (Cycles) and reuses the helpers of scripts/skyline.py. Every object is
 rendered on a transparent background with a soft contact shadow, so one image works on both
-README themes; scripts/build.py embeds it at the top of the project's card.
+light and dark pages. The README does not use them at the moment.
 
     blender -b -P scripts/thumbnails.py               # all projects -> assets/thumbs/<slug>.webp
     blender -b -P scripts/thumbnails.py -- --only audict
