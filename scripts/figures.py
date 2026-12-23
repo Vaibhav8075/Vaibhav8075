@@ -1,8 +1,8 @@
-"""Draw the README's three images, each in a dark and a light version.
+"""Draw the README's charts and colour key, each in a dark and a light version.
 
     python scripts/figures.py
 
-  street.svg        the header: a street scene, half line drawing, half class map
+  class-key.svg     the colour key under the header (the header itself is scripts/street3d.py)
   indian-roads.svg  per-class IoU on Indian roads, before and after training on them
   bearing-tests.svg one network's score under four increasingly strict tests
 
@@ -62,155 +62,22 @@ class Lettering:
         return f'<path fill="{fill}" d="{self.path(s, x, y, size, anchor)}"/>'
 
 
-def svg(height, title, body, css=""):
-    style = f"<style>{css}</style>" if css else ""
+def svg(height, title, body):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" width="{W}" height="{height}" role="img">'
-            f"<title>{escape(title)}</title>{style}\n{body}\n</svg>\n")
+            f"<title>{escape(title)}</title>\n{body}\n</svg>\n")
 
 
-# --- Street scene -----------------------------------------------------------
-# Each object has an outline per class (its silhouette in the class map) and
-# details that only the line drawing shows. (0, 0) is where it meets the ground.
-
-def circle(x, y, r):
-    return f"M{x - r} {y}a{r} {r} 0 1 0 {2 * r} 0a{r} {r} 0 1 0 {-2 * r} 0z"
-
-
-def box(x, y, w, h):
-    return f"M{x} {y}h{w}v{h}h{-w}z"
-
-
-def wheels(r, *xs):
-    return [circle(x, -r, r) for x in xs], "".join(circle(x, -r, r * 0.45) for x in xs)
-
-
-def rickshaw():
-    # Three-wheeler: canvas hood, open sides, one small wheel under a narrow nose.
-    tyres, hubs = wheels(18, 44, 172)
-    body = "M6 -34L10 -112Q12 -158 40 -162H118Q136 -162 144 -146L160 -96Q186 -90 190 -62L194 -40Q194 -32 184 -32H150L142 -26H12Q6 -26 6 -34Z"
-    detail = ("M56 -162V-112L66 -58H128L146 -100 M10 -112H56 M34 -161V-112 M66 -58V-26 M128 -58L134 -26"
-              " M70 -84H92V-58 M70 -84L64 -112 M124 -160L148 -98H160 M132 -84L148 -90 M8 -58H66"
-              " M154 -32Q156 -50 172 -50Q188 -50 192 -40") + circle(182, -72, 7) + hubs
-    return [("Vehicle", [body, *tyres])], detail
-
-
-def bus():
-    tyres, hubs = wheels(25, 62, 212)
-    body = "M4 -30V-188Q4 -204 20 -204H304Q318 -204 321 -190L326 -96V-30Q326 -24 320 -24H10Q4 -24 4 -30Z"
-    windows = "".join(box(18 + 46 * i, -178, 38, 48) for i in range(5))
-    detail = windows + box(254, -178, 30, 148) + "M294 -178H312L317 -112H294Z M4 -112H254 M4 -98H254 M269 -178V-30" + circle(316, -56, 7) + hubs
-    return [("Vehicle", [body, *tyres])], detail
-
-
-def car():
-    tyres, hubs = wheels(21, 52, 176)
-    body = "M6 -26L4 -56Q8 -66 44 -70L74 -104Q80 -110 92 -110H146Q158 -110 176 -74L214 -64Q226 -58 224 -28Q224 -24 218 -24H10Q6 -24 6 -26Z"
-    detail = "M58 -72L82 -100H108V-72Z M118 -72V-100H144Q152 -98 164 -72Z M113 -72V-26 M122 -60H134 M4 -48H20 M206 -52H222" + hubs
-    return [("Vehicle", [body, *tyres])], detail
-
-
-def scooter():
-    tyres, hubs = wheels(16, 20, 104)
-    body = "M4 -34Q4 -54 18 -56H62L68 -28H82L88 -84L80 -90L84 -96L100 -88L96 -78L110 -34L100 -30L90 -16H28L14 -30Z"
-    rider = ("M40 -56L42 -108Q50 -120 64 -114L70 -98L94 -92L92 -82L64 -86L62 -68L84 -62Q88 -60 86 -54L82 -20H70L72 -48L46 -50Z")
-    helmet = "M42 -132A16 16 0 0 1 74 -132L72 -122Q58 -114 44 -122Z"
-    return [("Vehicle", [body, *tyres]), ("Pedestrian", [rider, helmet])], "M58 -134H74" + hubs
-
-
-def walker(kind):
-    head = circle(0, -108, 11)
-    legs = "M-11 -50L-18 0H-7L1 -38L9 0H20L12 -50Z"
-    torso = "M-13 -84Q-12 -94 0 -94Q12 -94 13 -84L15 -46H-14Z"
-    if kind == "sari":
-        return [("Pedestrian", [head, "M-12 -84Q-10 -94 0 -94Q10 -94 12 -84L13 -60L22 0H-20L-13 -60Z"])], "M-11 -88L13 -58L4 0 M-13 -60H13"
-    if kind == "bag":
-        return [("Pedestrian", [head, legs, torso, "M-14 -86H-25Q-29 -84 -29 -56H-14Z"])], "M-25 -70H-15 M4 -84L8 -56"
-    return [("Pedestrian", [head, legs, torso])], "M2 -84L7 -54"
-
-
-def sign(kind):
-    # Only the plate is a traffic sign; the pole counts as background.
-    pole = "M0 0V-134"
-    if kind == "warning":
-        return [("Traffic sign", ["M0 -198L36 -136H-36Z"])], "M0 -178V-158M0 -150V-147" + pole
-    if kind == "round":
-        return [("Traffic sign", [circle(0, -164, 31)])], circle(0, -164, 23) + "M-16 -148L16 -180" + pole
-    return [("Traffic sign", [box(-32, -196, 64, 60)])], "M-12 -146V-186H4Q14 -184 14 -174Q14 -164 4 -163H-12" + pole
-
-
-KERB, WALK, GROUND, FLOOR = 440, 474, 552, 584   # y of building line, sidewalk edge, tyres, bottom
-SPLIT = 600                                       # x where the drawing becomes the class map
-SCENE = [  # drawn back to front
-    (sign("parking"), 356, WALK - 4), (walker("sari"), 70, WALK - 6), (walker("bag"), 426, WALK - 8),
-    (walker("plain"), 474, WALK - 4), (sign("warning"), 548, WALK - 4),
-    (walker("sari"), 728, WALK - 8), (sign("round"), 772, WALK - 4),
-    (walker("bag"), 1160, WALK - 6),
-    (car(), 24, GROUND), (scooter(), 330, GROUND - 6), (rickshaw(), 488, GROUND), (bus(), 806, GROUND),
-]
-
-
-def buildings():
-    out = []
-    for x, top, w, cols, rows in [(-10, 262, 150, 3, 3), (150, 300, 120, 2, 2), (280, 236, 130, 3, 4), (420, 286, 200, 4, 3),
-                                   (630, 250, 110, 2, 4), (750, 304, 160, 3, 2), (920, 240, 140, 3, 4), (1070, 280, 140, 3, 3)]:
-        out.append(box(x, top, w, KERB - top))
-        gap = w / cols
-        out += [box(round(x + gap * c + gap * 0.28), top + 20 + 38 * r, round(gap * 0.44), 20) for c in range(cols) for r in range(rows)]
-    out.append("M176 300V276H214V300 M182 276V268H208V276 M300 236V214 M292 214H308")   # water tank, aerial
-    return "".join(out)
-
-
-def street(t):
-    bold, regular = Lettering(700, 100), Lettering(400)
-    drawn, mapped = [], []
-    drawn.append(f'<path class="d" d="{buildings()}"/>')
-    drawn.append(f'<path class="d" d="{box(-5, KERB, W + 10, WALK - KERB)}"/>')
-    drawn.append(f'<path class="d" d="{"".join(f"M{x} {KERB}l-14 {WALK - KERB}" for x in range(30, W + 20, 60))}"/>')
-    mapped.append(f'<path fill="{CLASSES["Background"]}" d="{box(0, 0, W, FLOOR)}"/>')
-    mapped.append(f'<path fill="{CLASSES["Sidewalk"]}" d="{box(0, KERB, W, WALK - KERB)}"/>')
-    road_drawn = f'<path class="d" d="{box(-5, WALK, W + 10, FLOOR - WALK + 5)}{"".join(box(x, 566, 64, 6) for x in range(20, W, 130))}"/>'
-    road_mapped = f'<path fill="{CLASSES["Road"]}" d="{box(0, WALK, W, FLOOR - WALK)}"/>'
-    on_road = False
-    for (parts, detail), x, y in SCENE:
-        if y > WALK and not on_road:
-            drawn.append(road_drawn)
-            mapped.append(road_mapped)
-            on_road = True
-        outline = "".join(f'<path class="d" d="{d}"/>' for _, shapes in parts for d in shapes)
-        drawn.append(f'<g transform="translate({x} {y})">{outline}<path class="n" d="{detail}"/></g>')
-        fills = "".join(f'<path class="m" fill="{CLASSES[c]}" d="{d}"/>' for c, shapes in parts for d in shapes)
-        mapped.append(f'<g transform="translate({x} {y})">{fills}</g>')
-
-    size = 196
-    size *= (W - 40) / bold.width("Vaibhav Goel", size)
-    name = bold.path("Vaibhav Goel", 14, 176, size)
-
+def class_key(t):
+    """The colours of the header's class map."""
+    regular = Lettering(400)
     key, x = [], 0
     for label, colour in CLASSES.items():
-        key.append(f'<rect x="{x + 1}" y="607" width="26" height="26" fill="{colour}" stroke="{t["line"]}" stroke-width="1.5"/>')
-        key.append(regular.text(label, x + 38, 629, 26, t["muted"]))
+        key.append((f'<rect x="{x + 1}" y="5" width="26" height="26" fill="{colour}" stroke="{t["line"]}" stroke-width="1.5"/>'
+                    + regular.text(label, x + 38, 27, 26, t["muted"])))
         x += 38 + regular.width(label, 26) + 42
-    # Spread the key so it ends flush with the right edge.
-    spare = (W - (x - 42)) / (len(CLASSES) - 1)
-    key = "".join(f'<g transform="translate({i * spare:.1f} 0)">{key[2 * i]}{key[2 * i + 1]}</g>' for i in range(len(CLASSES)))
-
-    # The map sweeps in once from the right and stops halfway. Without animation support it is simply there.
-    css = (f'.d{{fill:{t["page"]};stroke:{t["line"]};stroke-width:2;stroke-linejoin:round}}'
-           f'.n{{fill:none;stroke:{t["line"]};stroke-width:2;stroke-linejoin:round;stroke-linecap:round}}'
-           f'.m{{stroke:#f0f6fc;stroke-width:1.5;stroke-linejoin:round}}'
-           f'@keyframes sweep{{from{{transform:translateX({W - SPLIT}px)}}to{{transform:none}}}}'
-           f'.sweep{{animation:sweep 2.4s cubic-bezier(.6,0,.2,1) .5s backwards}}'
-           f'@media (prefers-reduced-motion:reduce){{.sweep{{animation:none}}}}')
-    body = f"""<defs><clipPath id="frame"><rect width="{W}" height="{FLOOR}"/></clipPath><clipPath id="map"><rect class="sweep" x="{SPLIT}" width="{W}" height="{FLOOR}"/></clipPath></defs>
-<g clip-path="url(#frame)">
-<path fill="{t["page"]}" d="{box(0, 0, W, FLOOR)}"/>
-{"".join(drawn)}
-<path fill="{t["ink"]}" d="{name}"/>
-<g clip-path="url(#map)">{"".join(mapped)}<path fill="#ffffff" d="{name}"/></g>
-<rect class="sweep" x="{SPLIT - 2}" width="4" height="{FLOOR}" fill="{t["ink"]}"/>
-</g>
-{key}"""
-    return svg(660, "Vaibhav Goel. A street scene, half line drawing and half segmentation map.", body, css)
+    spare = (W - (x - 42)) / (len(CLASSES) - 1)   # spread out so the key ends flush with the right edge
+    body = "\n".join(f'<g transform="translate({i * spare:.1f} 0)">{item}</g>' for i, item in enumerate(key))
+    return svg(38, "Class colours: " + ", ".join(CLASSES), body)
 
 
 # --- Results ----------------------------------------------------------------
@@ -276,7 +143,7 @@ def bearing_tests(t):
 
 def main():
     for theme, t in THEMES.items():
-        for name, draw in (("street", street), ("indian-roads", indian_roads), ("bearing-tests", bearing_tests)):
+        for name, draw in (("class-key", class_key), ("indian-roads", indian_roads), ("bearing-tests", bearing_tests)):
             path = ASSETS / theme / f"{name}.svg"
             path.write_text(draw(t), encoding="utf-8", newline="\n")
             print(path.relative_to(ASSETS.parent), f"{path.stat().st_size / 1024:.0f} KB")
