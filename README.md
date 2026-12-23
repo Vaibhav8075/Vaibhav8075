@@ -1,7 +1,15 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/street.svg">
-  <img src="assets/light/street.svg" width="100%" alt="Vaibhav Goel. An illustrated Indian street: the left half is a line drawing, the right half is coloured by class (road, vehicle, pedestrian, sidewalk, traffic sign, background), the way my road segmentation model labels a photo.">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/dark/street-still.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/light/street-still.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/street.webp">
+  <img src="assets/light/street.webp" width="100%" alt="Vaibhav Goel, in tall letters behind a wet Indian street with auto-rickshaws, two Ambassador cars, six people on the pavement and a bull. A divider sweeps across the scene: on one side is the street, on the other every object is painted in the flat colour of its class.">
 </picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/class-key.svg">
+  <img src="assets/light/class-key.svg" width="100%" alt="Class colours: road purple, vehicle dark blue, pedestrian red, sidewalk pink, traffic sign yellow, background grey.">
+</picture>
+
+<sub>The street is a 3D scene I put together and rendered in Blender ([credits for the models](CREDITS.md)). The flat colours are the six classes my road segmentation model uses. It has no class for animals, so the bull counts as background.</sub>
 
 I'm a third-year computer science student at VIT Vellore. I build machine-learning systems and the web apps around them, and I like finding out where a model stops working. In summer 2026 I interned at DCM Shriram, where I shipped a call-audit system to production.
 
