@@ -1,10 +1,8 @@
-"""Draw the README's charts and colour key, each in a dark and a light version.
+"""Draw the README's chart in a dark and a light version.
 
     python scripts/figures.py
 
-  class-key.svg     the colour key under the header (the header itself is scripts/street3d.py)
   indian-roads.svg  per-class IoU on Indian roads, before and after training on them
-  bearing-tests.svg one network's score under four increasingly strict tests
 
 Text is drawn as outlines so it looks the same on every device. That needs
 Bahnschrift, which ships with Windows, so run this locally: CI does not.
@@ -21,14 +19,9 @@ ASSETS = pathlib.Path(__file__).resolve().parent.parent / "assets"
 FONT = "C:/Windows/Fonts/bahnschrift.ttf"
 W = 1200
 
-# The six class colours, as set in the road segmentation project's config.py.
-CLASSES = {
-    "Road": "#804080", "Vehicle": "#00008e", "Pedestrian": "#dc143c",
-    "Sidewalk": "#f423e8", "Traffic sign": "#dcdc00", "Background": "#464646",
-}
 THEMES = {
-    "dark": {"page": "#0d1117", "ink": "#f0f6fc", "line": "#8b949e", "muted": "#9198a1", "grid": "#30363d", "mark": "#c07fc0"},
-    "light": {"page": "#ffffff", "ink": "#1f2328", "line": "#59636e", "muted": "#59636e", "grid": "#d1d9e0", "mark": "#804080"},
+    "dark": {"page": "#0d1117", "ink": "#f0f6fc", "muted": "#9198a1", "grid": "#30363d", "mark": "#4493f8"},
+    "light": {"page": "#ffffff", "ink": "#1f2328", "muted": "#59636e", "grid": "#d1d9e0", "mark": "#0969da"},
 }
 
 
@@ -67,19 +60,6 @@ def svg(height, title, body):
             f"<title>{escape(title)}</title>\n{body}\n</svg>\n")
 
 
-def class_key(t):
-    """The colours of the header's class map."""
-    regular = Lettering(400)
-    key, x = [], 0
-    for label, colour in CLASSES.items():
-        key.append((f'<rect x="{x + 1}" y="5" width="26" height="26" fill="{colour}" stroke="{t["line"]}" stroke-width="1.5"/>'
-                    + regular.text(label, x + 38, 27, 26, t["muted"])))
-        x += 38 + regular.width(label, 26) + 42
-    spare = (W - (x - 42)) / (len(CLASSES) - 1)   # spread out so the key ends flush with the right edge
-    body = "\n".join(f'<g transform="translate({i * spare:.1f} 0)">{item}</g>' for i, item in enumerate(key))
-    return svg(38, "Class colours: " + ", ".join(CLASSES), body)
-
-
 # --- Results ----------------------------------------------------------------
 
 # Per-class IoU (%) on the IDD test images, means of three training runs:
@@ -87,14 +67,6 @@ def class_key(t):
 INDIAN_ROADS = [
     ("Sidewalk", 29.3, 78.7), ("Traffic sign", 48.0, 71.5), ("Pedestrian", 63.0, 81.4),
     ("Vehicle", 80.5, 92.5), ("Background", 92.6, 97.8), ("Road", 95.5, 98.4),
-]
-
-# PAC-1DCNN, clean macro-F1 (%).
-BEARING_TESTS = [
-    ("Bearings it has seen, at a new load", "CWRU", 99.9, None),
-    ("Defect sizes it has never seen", "CWRU", 44.8, None),
-    ("Bearings it has never seen", "Paderborn", 39.9, 33.3),
-    ("Trained on artificial damage, tested on real", "Paderborn", 35.1, None),
 ]
 
 
@@ -122,28 +94,9 @@ def indian_roads(t):
     return svg(bottom + 44, "IoU per class on Indian roads, before and after training on them", "\n".join(out))
 
 
-def bearing_tests(t):
-    bold, regular = Lettering(600), Lettering(400)
-    top, step, right = 0, 92, 1080
-    at = lambda v: right * v / 100
-    out = []
-    for i, (label, dataset, value, chance) in enumerate(BEARING_TESTS):
-        y = top + step * i
-        out.append(regular.text(label, 0, y + 28, 28, t["ink"]))
-        out.append(regular.text(dataset, regular.width(label, 28) + 16, y + 28, 24, t["muted"]))
-        end = at(value)
-        out.append(f'<path fill="{t["mark"]}" d="M0 {y + 42}H{end - 4:.1f}q4 0 4 4V{y + 60}q0 4 -4 4H0z"/>')
-        out.append(bold.text(f"{value:.1f}", end + 14, y + 64, 30, t["ink"]))
-        if chance:
-            out.append(f'<path stroke="{t["ink"]}" stroke-width="3" d="M{at(chance):.1f} {y + 36}V{y + 70}"/>')
-            out.append(regular.text(f"The black line is random guessing, {chance}" if t["page"] == "#ffffff" else f"The white line is random guessing, {chance}",
-                                    end + 100, y + 62, 24, t["muted"]))
-    return svg(step * len(BEARING_TESTS) - 18, "Macro-F1 of the same network under four tests", "\n".join(out))
-
-
 def main():
     for theme, t in THEMES.items():
-        for name, draw in (("class-key", class_key), ("indian-roads", indian_roads), ("bearing-tests", bearing_tests)):
+        for name, draw in (("indian-roads", indian_roads),):
             path = ASSETS / theme / f"{name}.svg"
             path.write_text(draw(t), encoding="utf-8", newline="\n")
             print(path.relative_to(ASSETS.parent), f"{path.stat().st_size / 1024:.0f} KB")
