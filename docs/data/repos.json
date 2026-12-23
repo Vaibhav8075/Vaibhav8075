@@ -45,11 +45,11 @@
    "name": "gznadf",
    "label": "gznadf",
    "language": "Python",
-   "size_kb": 157,
+   "size_kb": 163,
    "stars": 0,
-   "commits": 21,
+   "commits": 23,
    "created": "2026-10-29",
-   "pushed": "2026-10-29"
+   "pushed": "2026-12-23"
   },
   {
    "name": "java-safe-cpp",
@@ -75,11 +75,11 @@
    "name": "little-world",
    "label": "little-world",
    "language": "TypeScript",
-   "size_kb": 3230,
+   "size_kb": 3233,
    "stars": 0,
-   "commits": 14,
+   "commits": 16,
    "created": "2026-10-09",
-   "pushed": "2026-10-09"
+   "pushed": "2026-12-23"
   },
   {
    "name": "logisticsApp",
@@ -125,11 +125,11 @@
    "name": "photo-gallery",
    "label": "photo-gallery",
    "language": "JavaScript",
-   "size_kb": 217,
+   "size_kb": 221,
    "stars": 0,
-   "commits": 16,
+   "commits": 18,
    "created": "2026-10-23",
-   "pushed": "2026-10-23"
+   "pushed": "2026-12-23"
   },
   {
    "name": "PSAI-Project",
