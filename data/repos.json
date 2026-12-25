@@ -105,11 +105,11 @@
    "name": "overspec",
    "label": "overspec",
    "language": "TypeScript",
-   "size_kb": 66,
+   "size_kb": 153,
    "stars": 0,
-   "commits": 6,
+   "commits": 37,
    "created": "2026-12-21",
-   "pushed": "2026-12-21"
+   "pushed": "2026-12-25"
   },
   {
    "name": "pariksha",
