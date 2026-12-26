@@ -2,6 +2,16 @@
  "user": "Vaibhav8075",
  "repos": [
   {
+   "name": "Agentic-Ledger",
+   "label": "Agentic-Ledger",
+   "language": "Python",
+   "size_kb": 10602,
+   "stars": 0,
+   "commits": 68,
+   "created": "2026-09-15",
+   "pushed": "2026-12-24"
+  },
+  {
    "name": "Akoin",
    "label": "Akoin",
    "language": "HTML",
@@ -70,16 +80,6 @@
    "commits": 1,
    "created": "2026-03-12",
    "pushed": "2026-03-12"
-  },
-  {
-   "name": "little-world",
-   "label": "little-world",
-   "language": "TypeScript",
-   "size_kb": 3233,
-   "stars": 0,
-   "commits": 16,
-   "created": "2026-10-09",
-   "pushed": "2026-12-23"
   },
   {
    "name": "logisticsApp",
