@@ -2,6 +2,16 @@
  "user": "Vaibhav8075",
  "repos": [
   {
+   "name": "-Physics-Augmented-1D-CNN",
+   "label": "1D-CNN",
+   "language": "TeX",
+   "size_kb": 53171,
+   "stars": 0,
+   "commits": 196,
+   "created": "2026-08-29",
+   "pushed": "2026-12-30"
+  },
+  {
    "name": "Agentic-Ledger",
    "label": "Agentic-Ledger",
    "language": "Python",
